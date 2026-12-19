@@ -2,6 +2,24 @@
 
 Stack: Laravel + Inertia + Vue 3 (Composition API, `<script setup lang="ts">`) + Tailwind + shadcn-vue, a partir do Vue starter kit oficial. As guidelines do Boost para Laravel, Inertia e Vue continuam valendo; aqui ficam só as escolhas deste projeto.
 
+## Divisão back / front
+
+O projeto é desenvolvido por dois agentes em worktrees separados. Respeite a fronteira do seu papel.
+
+**Back (Claude Code)** é dono de: `app/`, `routes/`, `database/`, `config/`, `tests/`, e dos tipos de props em `resources/js/types/` (o contrato).
+
+- Para cada tela: rota, controller, Form Requests, Resource, `Inertia::render('<Pasta>/<Pagina>', props)` e o tipo TypeScript das props em `resources/js/types/pages/<pagina>.ts`.
+- Feature tests garantem que a página renderiza com as props do contrato.
+- Se a página ainda não existir, crie só um placeholder mínimo do componente para os testes passarem.
+
+**Front (Codex)** é dono de: `resources/js/pages/`, `resources/js/components/hub/`, `resources/js/composables/`, `resources/js/layouts/`, `resources/css/`.
+
+- Consome as props exatamente como tipadas em `resources/js/types/`; rotas e formulários via Wayfinder.
+- Não edita nada em `app/`, `routes/`, `database/` nem os tipos do contrato. Se precisar de uma prop, campo ou rota nova, pare e descreva o que falta (vira tarefa do back).
+- Enquanto o back de uma tela não estiver pronto, pode desenvolver com dados fictícios que obedeçam ao tipo do contrato.
+
+Mudança de contrato (tipo de props) sempre começa no back.
+
 ## Idioma
 
 - Código (classes, métodos, colunas, rotas, props) em inglês.
