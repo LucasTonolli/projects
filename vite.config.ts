@@ -62,6 +62,7 @@ export default defineConfig({
         htmlWhitespaceSensitivity: 'css',
         ignorePatterns: [
             '.ai/guidelines/tokens/**',
+            'lang/**',
             '.github/**',
             'composer.json',
             'resources/js/components/ui/*',
