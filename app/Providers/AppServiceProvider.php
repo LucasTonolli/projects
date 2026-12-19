@@ -2,7 +2,12 @@
 
 namespace App\Providers;
 
+use App\Models\Idea;
+use App\Models\Note;
+use App\Models\Project;
+use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -32,6 +37,13 @@ class AppServiceProvider extends ServiceProvider
     protected function configureDefaults(): void
     {
         Date::use(CarbonImmutable::class);
+
+        Relation::enforceMorphMap([
+            'idea' => Idea::class,
+            'note' => Note::class,
+            'project' => Project::class,
+            'user' => User::class,
+        ]);
 
         DB::prohibitDestructiveCommands(
             app()->isProduction(),
