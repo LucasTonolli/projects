@@ -8,7 +8,7 @@ O Hub separa **ideias** (captura rápida) de **projetos** (algo decidido para ex
 
 | Entidade | Model sugerido | Campos                                                                                                                                                                             |
 | -------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Ideia    | `Idea`         | title (único obrigatório) · summary? · excitement 1–3? · status · discard_reason? · stored_at? (início dos 90 dias) · project_id? (projeto gerado)                                  |
+| Ideia    | `Idea`         | title (único obrigatório) · summary? · excitement 1–3? · status · discard_reason? · stored_at? (início dos 90 dias) · project_id? (projeto gerado)                                 |
 | Projeto  | `Project`      | title · idea_id? · goal (obrigatório) · done_criteria · client_name? (só texto) · priority (tier 1–3) · target_date? · status · started_at · ended_at? · learning? · pause_reason? |
 | Tarefa   | `Task`         | project_id · title · position · done · done_at?                                                                                                                                    |
 | Nota     | `Note`         | polimórfica (projeto ou ideia) · title · content (markdown) · type · updated_at                                                                                                    |
