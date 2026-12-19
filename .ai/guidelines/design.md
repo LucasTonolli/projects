@@ -1,6 +1,6 @@
 # Meu Hub — Design system "Foco Silencioso"
 
-Fonte da verdade: `design/tokens/escuro.tokens.json` (export do Figma). O tema já está aplicado em `resources/css/app.css`. Referência visual: `design/fundacoes.png`.
+Fonte da verdade: `.ai/guidelines/tokens/Escuro.tokens.json` (export do Figma). O tema já está aplicado em `resources/css/app.css`.
 
 ## Regra geral
 
