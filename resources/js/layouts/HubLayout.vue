@@ -17,8 +17,10 @@ import { Toaster } from '@/components/ui/sonner';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { useQuickCapture } from '@/composables/useQuickCapture';
 import { dashboard } from '@/routes';
+import { index as archive } from '@/routes/archive';
 import { index as ideas } from '@/routes/ideas';
 import { edit as editProfile } from '@/routes/profile';
+import type { ProjectsShowProps } from '@/types/pages/projects';
 
 type Destination = NonNullable<InertiaLinkProps['href']>;
 
@@ -26,12 +28,21 @@ defineOptions({ inheritAttrs: false });
 
 const { title = 'Meu HUB', destinations } = defineProps<{
     title?: string;
-    destinations?: Partial<Record<'review' | 'archive', Destination>>;
+    destinations?: Partial<Record<'review', Destination>>;
 }>();
 
 const page = usePage();
 const inboxCount = computed(() => page.props.inboxCount);
-const backToDashboard = computed(() => page.component === 'Projects/Show');
+const projectParent = computed(() => {
+    if (page.component !== 'Projects/Show') {
+        return null;
+    }
+
+    const { project } = page.props as Partial<ProjectsShowProps>;
+    return project?.status === 'completed' || project?.status === 'abandoned'
+        ? { key: 'archive', label: 'Arquivo', href: archive() }
+        : { key: 'dashboard', label: 'Painel', href: dashboard() };
+});
 
 const links = [
     { key: 'dashboard', label: 'Painel', shortLabel: 'Painel', icon: House },
@@ -54,13 +65,15 @@ function destination(key: (typeof links)[number]['key']) {
             return dashboard();
         case 'ideas':
             return ideas();
+        case 'archive':
+            return archive();
         default:
             return destinations?.[key];
     }
 }
 
 function isActive(key: (typeof links)[number]['key']) {
-    if (key === 'dashboard' && backToDashboard.value) {
+    if (key === projectParent.value?.key) {
         return true;
     }
 
@@ -155,15 +168,15 @@ function isActive(key: (typeof links)[number]['key']) {
         <div class="px-4 md:px-8">
             <div class="mx-auto max-w-content">
                 <header
-                    v-if="backToDashboard"
+                    v-if="projectParent"
                     class="border-b py-4 md:border-b-0 md:pt-6 md:pb-0"
                 >
                     <Link
-                        :href="dashboard()"
+                        :href="projectParent.href"
                         class="inline-flex min-h-10 items-center gap-2 rounded-lg font-semibold text-secondary-text outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         <ArrowLeft class="size-4" aria-hidden="true" />
-                        Painel
+                        {{ projectParent.label }}
                     </Link>
                 </header>
                 <header
@@ -196,11 +209,19 @@ function isActive(key: (typeof links)[number]['key']) {
                             </Link>
                         </Button>
                     </div>
-                    <h1
-                        class="pt-3 text-title font-semibold md:pt-0 md:text-page"
-                    >
-                        {{ title }}
-                    </h1>
+                    <div class="grid gap-2">
+                        <h1
+                            class="pt-3 text-title font-semibold md:pt-0 md:text-page"
+                        >
+                            {{ title }}
+                        </h1>
+                        <p
+                            v-if="page.component === 'Archive/Index'"
+                            class="hidden text-secondary-text md:block"
+                        >
+                            Projetos encerrados e aprendizados registrados.
+                        </p>
+                    </div>
                     <div class="hidden items-center gap-2 md:flex">
                         <Button variant="ghost" size="icon-lg" as-child>
                             <Link
