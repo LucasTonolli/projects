@@ -16,6 +16,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { useQuickCapture } from '@/composables/useQuickCapture';
 import { dashboard } from '@/routes';
+import { index as ideas } from '@/routes/ideas';
 import { edit as editProfile } from '@/routes/profile';
 
 type Destination = NonNullable<InertiaLinkProps['href']>;
@@ -24,7 +25,7 @@ defineOptions({ inheritAttrs: false });
 
 const { title = 'Meu HUB', destinations } = defineProps<{
     title?: string;
-    destinations?: Partial<Record<'ideas' | 'review' | 'archive', Destination>>;
+    destinations?: Partial<Record<'review' | 'archive', Destination>>;
 }>();
 
 const page = usePage();
@@ -46,7 +47,14 @@ const { isOpen, shortcut, openCapture, restoreFocus } = useQuickCapture();
 const { isCurrentOrParentUrl } = useCurrentUrl();
 
 function destination(key: (typeof links)[number]['key']) {
-    return key === 'dashboard' ? dashboard() : destinations?.[key];
+    switch (key) {
+        case 'dashboard':
+            return dashboard();
+        case 'ideas':
+            return ideas();
+        default:
+            return destinations?.[key];
+    }
 }
 
 function isActive(key: (typeof links)[number]['key']) {
