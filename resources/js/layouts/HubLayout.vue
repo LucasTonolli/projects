@@ -2,6 +2,7 @@
 import { Link, usePage, type InertiaLinkProps } from '@inertiajs/vue3';
 import {
     Archive,
+    ArrowLeft,
     CalendarDays,
     House,
     Inbox,
@@ -30,6 +31,7 @@ const { title = 'Meu HUB', destinations } = defineProps<{
 
 const page = usePage();
 const inboxCount = computed(() => page.props.inboxCount);
+const backToDashboard = computed(() => page.component === 'Projects/Show');
 
 const links = [
     { key: 'dashboard', label: 'Painel', shortLabel: 'Painel', icon: House },
@@ -58,6 +60,10 @@ function destination(key: (typeof links)[number]['key']) {
 }
 
 function isActive(key: (typeof links)[number]['key']) {
+    if (key === 'dashboard' && backToDashboard.value) {
+        return true;
+    }
+
     const href = destination(key);
 
     return href !== undefined && isCurrentOrParentUrl(href);
@@ -149,6 +155,19 @@ function isActive(key: (typeof links)[number]['key']) {
         <div class="px-4 md:px-8">
             <div class="mx-auto max-w-content">
                 <header
+                    v-if="backToDashboard"
+                    class="border-b py-4 md:border-b-0 md:pt-6 md:pb-0"
+                >
+                    <Link
+                        :href="dashboard()"
+                        class="inline-flex min-h-10 items-center gap-2 rounded-lg font-semibold text-secondary-text outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                        <ArrowLeft class="size-4" aria-hidden="true" />
+                        Painel
+                    </Link>
+                </header>
+                <header
+                    v-else
                     class="md:flex md:items-center md:justify-between md:gap-4 md:border-b md:pt-6 md:pb-8"
                 >
                     <div
