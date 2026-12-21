@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, setLayoutProps, useForm, usePage } from '@inertiajs/vue3';
+import { Head, Link, setLayoutProps, useForm, usePage } from '@inertiajs/vue3';
 import { ArrowRight, ChevronRight, Inbox, Pause } from '@lucide/vue';
 import EmptyState from '@/components/hub/EmptyState.vue';
 import HealthBadge from '@/components/hub/HealthBadge.vue';
@@ -7,6 +7,7 @@ import ProgressIndicator from '@/components/hub/ProgressIndicator.vue';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { complete } from '@/routes/tasks';
+import { index as ideas } from '@/routes/ideas';
 import type { DashboardProps } from '@/types/pages/dashboard';
 
 defineProps<DashboardProps>();
@@ -172,15 +173,14 @@ function completeTask(taskId: number) {
             <p v-else class="text-secondary-text">Nenhum projeto pausado.</p>
         </section>
 
-        <span
-            class="flex items-center gap-2 py-2 text-muted-foreground md:hidden"
-            role="link"
-            aria-disabled="true"
+        <Link
+            :href="ideas()"
+            class="flex items-center gap-2 rounded-lg py-2 text-secondary-text outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring md:hidden"
         >
             <Inbox class="size-4" aria-hidden="true" />
             {{ page.props.inboxCount }}
             {{ page.props.inboxCount === 1 ? 'ideia' : 'ideias' }} para triar
             <ChevronRight class="ml-auto size-4" aria-hidden="true" />
-        </span>
+        </Link>
     </div>
 </template>
