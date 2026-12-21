@@ -1,16 +1,28 @@
 <script setup lang="ts">
-defineProps<{ completed: number; total: number }>();
+import { computed } from 'vue';
+
+const { completed, total } = defineProps<{
+    completed: number;
+    total: number;
+}>();
+const progressLabel = computed(
+    () =>
+        `${completed} de ${total} ${total === 1 ? 'tarefa concluída' : 'tarefas concluídas'}`,
+);
 </script>
 
 <template>
     <div class="grid gap-2">
-        <p class="text-meta text-muted-foreground">
-            {{ completed }} de {{ total }} tarefas concluídas
-        </p>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <slot />
+            <p class="text-meta text-muted-foreground">
+                {{ progressLabel }}
+            </p>
+        </div>
         <progress
             class="task-progress h-1 w-full overflow-hidden rounded-sm bg-border"
             aria-label="Progresso das tarefas"
-            :aria-valuetext="`${completed} de ${total} tarefas concluídas`"
+            :aria-valuetext="progressLabel"
             :value="completed"
             :max="total || 1"
         />

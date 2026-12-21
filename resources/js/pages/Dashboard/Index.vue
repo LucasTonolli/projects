@@ -1,16 +1,186 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import { Head, setLayoutProps, useForm, usePage } from '@inertiajs/vue3';
+import { ArrowRight, ChevronRight, Inbox, Pause } from '@lucide/vue';
+import EmptyState from '@/components/hub/EmptyState.vue';
+import HealthBadge from '@/components/hub/HealthBadge.vue';
+import ProgressIndicator from '@/components/hub/ProgressIndicator.vue';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { complete } from '@/routes/tasks';
 import type { DashboardProps } from '@/types/pages/dashboard';
 
-/**
- * Placeholder created by the back so the route renders. The front moves the
- * Painel from pages/Dashboard.vue here and consumes DashboardProps.
- */
 defineProps<DashboardProps>();
+
+const page = usePage();
+const completionForm = useForm({});
+
+setLayoutProps({ title: 'Painel' });
+
+function completeTask(taskId: number) {
+    if (!completionForm.processing) {
+        completionForm.submit(complete(taskId), { preserveScroll: true });
+    }
+}
 </script>
 
 <template>
-    <div>
+    <div class="grid gap-6">
         <Head title="Painel" />
+
+        <Card
+            v-if="activeProject"
+            class="gap-4 rounded-xl p-4 shadow-none md:gap-6 md:p-6"
+        >
+            <div class="flex items-center justify-between gap-2">
+                <p class="flex items-center gap-2 font-semibold text-primary">
+                    <span
+                        class="size-2 rounded-full bg-primary"
+                        aria-hidden="true"
+                    />
+                    Projeto ativo
+                </p>
+                <HealthBadge
+                    :status="activeProject.health"
+                    class="hidden md:inline-flex"
+                />
+            </div>
+
+            <div class="grid gap-2">
+                <h2
+                    class="text-page font-semibold wrap-break-word md:text-title"
+                >
+                    {{ activeProject.title }}
+                </h2>
+                <p class="wrap-break-word text-secondary-text">
+                    {{ activeProject.goal }}
+                </p>
+            </div>
+
+            <div class="rounded-xl border bg-elevated p-4 md:p-6">
+                <form
+                    v-if="activeProject.nextTask"
+                    class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between"
+                    @submit.prevent="completeTask(activeProject.nextTask.id)"
+                >
+                    <div class="grid min-w-0 gap-2">
+                        <p class="font-semibold text-primary">Próximo passo</p>
+                        <p
+                            class="text-component font-semibold wrap-break-word md:text-section"
+                        >
+                            {{ activeProject.nextTask.title }}
+                        </p>
+                    </div>
+                    <Button
+                        type="submit"
+                        :disabled="completionForm.processing"
+                        class="h-10 rounded-lg font-semibold hover:bg-primary-hover"
+                    >
+                        {{
+                            completionForm.processing
+                                ? 'Salvando…'
+                                : 'Concluir tarefa'
+                        }}
+                    </Button>
+                </form>
+                <p v-else class="text-secondary-text">
+                    Nenhuma tarefa pendente.
+                </p>
+                <ul
+                    v-if="completionForm.hasErrors"
+                    class="mt-2 text-meta text-danger"
+                    role="alert"
+                >
+                    <li
+                        v-for="(message, field) in completionForm.errors"
+                        :key="field"
+                    >
+                        {{ message }}
+                    </li>
+                </ul>
+            </div>
+
+            <div
+                class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:border-t md:pt-4"
+            >
+                <ProgressIndicator
+                    :completed="activeProject.progress.done"
+                    :total="activeProject.progress.total"
+                    class="md:w-48"
+                >
+                    <HealthBadge
+                        :status="activeProject.health"
+                        class="md:hidden"
+                    />
+                </ProgressIndicator>
+                <span
+                    class="flex items-center gap-2 font-semibold text-muted-foreground"
+                    role="link"
+                    aria-disabled="true"
+                >
+                    Abrir projeto
+                    <ArrowRight class="size-4" aria-hidden="true" />
+                </span>
+            </div>
+        </Card>
+
+        <EmptyState
+            v-else
+            title="Nenhum projeto ativo"
+            :description="
+                pausedProjects.length
+                    ? 'Escolha um projeto para retomar.'
+                    : undefined
+            "
+        >
+            <template v-if="pausedProjects.length" #action>
+                <a
+                    href="#projetos-pausados"
+                    class="inline-flex items-center gap-2 font-semibold text-primary hover:underline"
+                >
+                    Ver projetos pausados
+                    <ArrowRight class="size-4" aria-hidden="true" />
+                </a>
+            </template>
+        </EmptyState>
+
+        <section
+            id="projetos-pausados"
+            aria-labelledby="paused-projects-title"
+            class="grid gap-3"
+            tabindex="-1"
+        >
+            <h2 id="paused-projects-title" class="text-section font-semibold">
+                Pausados
+            </h2>
+            <Card
+                v-if="pausedProjects.length"
+                class="overflow-hidden rounded-xl bg-sidebar p-0 shadow-none"
+            >
+                <ul class="grid gap-px bg-border md:grid-cols-2">
+                    <li
+                        v-for="project in pausedProjects"
+                        :key="project.id"
+                        class="flex min-w-0 items-center gap-3 bg-sidebar px-4 py-3 text-secondary-text md:odd:last:col-span-2"
+                    >
+                        <Pause class="size-4 shrink-0" aria-hidden="true" />
+                        <span class="min-w-0 wrap-break-word">{{
+                            project.title
+                        }}</span>
+                    </li>
+                </ul>
+            </Card>
+            <p v-else class="text-secondary-text">Nenhum projeto pausado.</p>
+        </section>
+
+        <span
+            class="flex items-center gap-2 py-2 text-muted-foreground md:hidden"
+            role="link"
+            aria-disabled="true"
+        >
+            <Inbox class="size-4" aria-hidden="true" />
+            {{ page.props.inboxCount }}
+            {{ page.props.inboxCount === 1 ? 'ideia' : 'ideias' }} para triar
+            <ChevronRight class="ml-auto size-4" aria-hidden="true" />
+        </span>
     </div>
 </template>
