@@ -25,3 +25,9 @@ export type ActiveProjectSummary = {
  * - pause_current: "Pausar o atual e ativar este"
  */
 export type PromotionMode = 'activate' | 'create_paused' | 'pause_current';
+
+/** App\Enums\ProjectStatus — changed only by the backend Actions. */
+export type ProjectStatus = 'active' | 'paused' | 'completed' | 'abandoned';
+
+/** App\Enums\NoteType. */
+export type NoteType = 'decision' | 'spec' | 'reference' | 'journal';
