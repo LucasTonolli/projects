@@ -25,11 +25,16 @@ class ProjectSummaryResource extends JsonResource
     }
 
     /**
-     * The active project shown in the promotion warning, or null.
+     * The active project shown in the promotion/resume warning, or null.
+     * $except leaves out the project being viewed.
      */
-    public static function forActiveProject(): ?self
+    public static function forActiveProject(?Project $except = null): ?self
     {
-        $project = Project::query()->active()->latest('updated_at')->first();
+        $project = Project::query()
+            ->active()
+            ->when($except, fn ($query, Project $project) => $query->whereKeyNot($project->getKey()))
+            ->latest('updated_at')
+            ->first();
 
         return $project === null ? null : new self($project);
     }

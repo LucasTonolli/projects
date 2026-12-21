@@ -5,7 +5,14 @@ use App\Http\Controllers\IdeaController;
 use App\Http\Controllers\IdeaDiscardController;
 use App\Http\Controllers\IdeaPromotionController;
 use App\Http\Controllers\IdeaStorageController;
+use App\Http\Controllers\NoteController;
+use App\Http\Controllers\ProjectClosureController;
+use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\ProjectPauseController;
+use App\Http\Controllers\ProjectResumeController;
+use App\Http\Controllers\ProjectTaskController;
 use App\Http\Controllers\TaskCompletionController;
+use App\Http\Controllers\TaskReopenController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
@@ -20,7 +27,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('ideas/{idea}/promote', [IdeaPromotionController::class, 'create'])->name('ideas.promotion.create');
     Route::post('ideas/{idea}/promote', [IdeaPromotionController::class, 'store'])->name('ideas.promotion.store');
 
+    Route::get('projects/{project}', [ProjectController::class, 'show'])->name('projects.show');
+    Route::post('projects/{project}/pause', [ProjectPauseController::class, 'store'])->name('projects.pause');
+    Route::post('projects/{project}/resume', [ProjectResumeController::class, 'store'])->name('projects.resume');
+    Route::post('projects/{project}/close', [ProjectClosureController::class, 'store'])->name('projects.close');
+    Route::post('projects/{project}/tasks', [ProjectTaskController::class, 'store'])->name('projects.tasks.store');
+    Route::put('projects/{project}/tasks/order', [ProjectTaskController::class, 'reorder'])->name('projects.tasks.order');
+    Route::post('projects/{project}/notes', [NoteController::class, 'store'])->name('projects.notes.store');
+
     Route::post('tasks/{task}/complete', [TaskCompletionController::class, 'store'])->name('tasks.complete');
+    Route::post('tasks/{task}/reopen', [TaskReopenController::class, 'store'])->name('tasks.reopen');
+
+    Route::put('notes/{note}', [NoteController::class, 'update'])->name('notes.update');
 });
 
 require __DIR__.'/settings.php';
