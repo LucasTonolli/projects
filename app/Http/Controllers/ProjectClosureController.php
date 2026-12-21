@@ -13,7 +13,7 @@ use Inertia\Inertia;
 class ProjectClosureController extends Controller
 {
     /**
-     * "Encerrar projeto": completed or abandoned, with the learning. Goes back to the Painel.
+     * "Encerrar projeto": completed or abandoned, with the learning. Goes to the Arquivo.
      */
     public function store(
         CloseProjectRequest $request,
@@ -33,6 +33,6 @@ class ProjectClosureController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => $message]);
 
-        return to_route('dashboard');
+        return to_route('archive.index');
     }
 }

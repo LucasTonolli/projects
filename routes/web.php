@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ArchiveController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IdeaController;
 use App\Http\Controllers\IdeaDiscardController;
@@ -34,6 +35,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('projects/{project}/tasks', [ProjectTaskController::class, 'store'])->name('projects.tasks.store');
     Route::put('projects/{project}/tasks/order', [ProjectTaskController::class, 'reorder'])->name('projects.tasks.order');
     Route::post('projects/{project}/notes', [NoteController::class, 'store'])->name('projects.notes.store');
+
+    Route::get('archive', [ArchiveController::class, 'index'])->name('archive.index');
 
     Route::post('tasks/{task}/complete', [TaskCompletionController::class, 'store'])->name('tasks.complete');
     Route::post('tasks/{task}/reopen', [TaskReopenController::class, 'store'])->name('tasks.reopen');
