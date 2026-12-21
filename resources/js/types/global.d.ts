@@ -20,6 +20,8 @@ declare module '@inertiajs/core' {
             name: string;
             auth: Auth;
             sidebarOpen: boolean;
+            /** Ideas in the inbox ("N ideias para triar"); 0 for guests. */
+            inboxCount: number;
             [key: string]: unknown;
         };
     }
