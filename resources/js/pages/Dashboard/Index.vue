@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { complete } from '@/routes/tasks';
 import { index as ideas } from '@/routes/ideas';
+import { show as showProject } from '@/routes/projects';
 import type { DashboardProps } from '@/types/pages/dashboard';
 
 defineProps<DashboardProps>();
@@ -113,14 +114,13 @@ function completeTask(taskId: number) {
                         class="md:hidden"
                     />
                 </ProgressIndicator>
-                <span
-                    class="flex items-center gap-2 font-semibold text-muted-foreground"
-                    role="link"
-                    aria-disabled="true"
+                <Link
+                    :href="showProject(activeProject.id)"
+                    class="flex w-fit items-center gap-2 rounded-lg font-semibold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
                 >
                     Abrir projeto
                     <ArrowRight class="size-4" aria-hidden="true" />
-                </span>
+                </Link>
             </div>
         </Card>
 
@@ -161,12 +161,17 @@ function completeTask(taskId: number) {
                     <li
                         v-for="project in pausedProjects"
                         :key="project.id"
-                        class="flex min-w-0 items-center gap-3 bg-sidebar px-4 py-3 text-secondary-text md:odd:last:col-span-2"
+                        class="min-w-0 bg-sidebar md:odd:last:col-span-2"
                     >
-                        <Pause class="size-4 shrink-0" aria-hidden="true" />
-                        <span class="min-w-0 wrap-break-word">{{
-                            project.title
-                        }}</span>
+                        <Link
+                            :href="showProject(project.id)"
+                            class="flex items-center gap-3 px-4 py-3 text-secondary-text outline-none hover:bg-elevated hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                        >
+                            <Pause class="size-4 shrink-0" aria-hidden="true" />
+                            <span class="min-w-0 wrap-break-word">{{
+                                project.title
+                            }}</span>
+                        </Link>
                     </li>
                 </ul>
             </Card>
