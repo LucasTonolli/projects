@@ -89,14 +89,14 @@ test('resuming a project that is not paused returns with an error toast', functi
     expect($project->fresh()->status)->toBe(ProjectStatus::Completed);
 });
 
-test('closing a project archives it with the learning and goes to the painel', function (string $outcome, Closure $makeProject, string $message) {
+test('closing a project archives it with the learning and goes to the arquivo', function (string $outcome, Closure $makeProject, string $message) {
     $project = $makeProject();
 
     $response = $this->actingAs(User::factory()->create())
         ->from(route('projects.show', $project))
         ->post(route('projects.close', $project), ['outcome' => $outcome, 'learning' => 'Validar antes com o cliente.']);
 
-    $response->assertRedirect(route('dashboard'))
+    $response->assertRedirect(route('archive.index'))
         ->assertInertiaFlash('toast', ['type' => 'success', 'message' => $message]);
     expect($project->fresh())
         ->status->toBe(ProjectStatus::from($outcome))
