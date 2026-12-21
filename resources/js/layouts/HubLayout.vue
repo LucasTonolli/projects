@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link, type InertiaLinkProps } from '@inertiajs/vue3';
+import { Link, usePage, type InertiaLinkProps } from '@inertiajs/vue3';
 import {
     Archive,
     CalendarDays,
@@ -9,6 +9,7 @@ import {
     Plus,
     Settings,
 } from '@lucide/vue';
+import { computed } from 'vue';
 import QuickCaptureDialog from '@/components/hub/QuickCaptureDialog.vue';
 import { Button } from '@/components/ui/button';
 import { Toaster } from '@/components/ui/sonner';
@@ -21,15 +22,13 @@ type Destination = NonNullable<InertiaLinkProps['href']>;
 
 defineOptions({ inheritAttrs: false });
 
-const {
-    title = 'Meu HUB',
-    inboxCount,
-    destinations,
-} = defineProps<{
+const { title = 'Meu HUB', destinations } = defineProps<{
     title?: string;
-    inboxCount?: number;
     destinations?: Partial<Record<'ideas' | 'review' | 'archive', Destination>>;
 }>();
+
+const page = usePage();
+const inboxCount = computed(() => page.props.inboxCount);
 
 const links = [
     { key: 'dashboard', label: 'Painel', shortLabel: 'Painel', icon: House },
