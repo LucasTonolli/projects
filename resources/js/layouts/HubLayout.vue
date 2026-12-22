@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link, usePage, type InertiaLinkProps } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import {
     Archive,
     ArrowLeft,
@@ -20,16 +20,12 @@ import { dashboard } from '@/routes';
 import { index as archive } from '@/routes/archive';
 import { index as ideas } from '@/routes/ideas';
 import { edit as editProfile } from '@/routes/profile';
+import { triage } from '@/routes/review';
 import type { ProjectsShowProps } from '@/types/pages/projects';
-
-type Destination = NonNullable<InertiaLinkProps['href']>;
 
 defineOptions({ inheritAttrs: false });
 
-const { title = 'Meu HUB', destinations } = defineProps<{
-    title?: string;
-    destinations?: Partial<Record<'review', Destination>>;
-}>();
+const { title = 'Meu HUB' } = defineProps<{ title?: string }>();
 
 const page = usePage();
 const inboxCount = computed(() => page.props.inboxCount);
@@ -67,12 +63,16 @@ function destination(key: (typeof links)[number]['key']) {
             return ideas();
         case 'archive':
             return archive();
-        default:
-            return destinations?.[key];
+        case 'review':
+            return triage();
     }
 }
 
 function isActive(key: (typeof links)[number]['key']) {
+    if (page.component.startsWith('Review/')) {
+        return key === 'review';
+    }
+
     if (key === projectParent.value?.key) {
         return true;
     }

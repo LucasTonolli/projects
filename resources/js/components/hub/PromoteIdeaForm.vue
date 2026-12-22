@@ -8,7 +8,11 @@ import type { PromotionMode } from '@/types/hub';
 import type { IdeasPromoteProps } from '@/types/pages/ideas';
 import type { FlashToast } from '@/types/ui';
 
-const { idea, activeProject } = defineProps<IdeasPromoteProps>();
+const { idea, activeProject, returnTo } = defineProps<
+    IdeasPromoteProps & {
+        returnTo?: 'review';
+    }
+>();
 const emit = defineEmits<{ promoted: [] }>();
 
 const form = useForm({
@@ -17,6 +21,7 @@ const form = useForm({
     first_task: '',
     client_name: '',
     mode: 'activate' as PromotionMode,
+    return_to: returnTo,
 });
 
 const fields = [
