@@ -60,8 +60,6 @@ const links = [
     { key: 'archive', label: 'Arquivo', shortLabel: 'Arquivo', icon: Archive },
 ] as const;
 
-const mobileLinks = links.filter((item) => item.key !== 'projects');
-
 const { isOpen, shortcut, openCapture, restoreFocus } = useQuickCapture();
 const { isCurrentOrParentUrl } = useCurrentUrl();
 
@@ -267,9 +265,9 @@ function isActive(key: (typeof links)[number]['key']) {
 
         <nav
             aria-label="Navegação principal"
-            class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 items-start border-t bg-sidebar px-1 pt-2 pb-[max(--spacing(3),env(safe-area-inset-bottom))] md:hidden"
+            class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 items-start border-t bg-sidebar px-1 pt-2 pb-[max(--spacing(3),env(safe-area-inset-bottom))] md:hidden"
         >
-            <template v-for="item in mobileLinks" :key="item.key">
+            <template v-for="item in links" :key="item.key">
                 <button
                     v-if="item.key === 'review'"
                     type="button"
@@ -297,7 +295,7 @@ function isActive(key: (typeof links)[number]['key']) {
                 >
                     <span
                         :class="[
-                            'grid h-8 w-12 place-items-center rounded-lg',
+                            'grid h-8 w-12 max-w-full place-items-center rounded-lg',
                             { 'bg-selected': isActive(item.key) },
                         ]"
                     >
