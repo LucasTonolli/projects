@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ArchiveController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DecidedIdeaController;
 use App\Http\Controllers\IdeaController;
 use App\Http\Controllers\IdeaDiscardController;
 use App\Http\Controllers\IdeaPromotionController;
@@ -25,6 +26,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('ideas', [IdeaController::class, 'index'])->name('ideas.index');
     Route::post('ideas', [IdeaController::class, 'store'])->name('ideas.store');
+    Route::get('ideas/decided', [DecidedIdeaController::class, 'index'])->name('ideas.decided');
     Route::post('ideas/{idea}/storage', [IdeaStorageController::class, 'store'])->name('ideas.storage.store');
     Route::post('ideas/{idea}/discard', [IdeaDiscardController::class, 'store'])->name('ideas.discard.store');
     Route::get('ideas/{idea}/promote', [IdeaPromotionController::class, 'create'])->name('ideas.promotion.create');
