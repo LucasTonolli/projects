@@ -32,7 +32,8 @@ class IdeaPromotionController extends Controller
 
     /**
      * inbox|stored → promoted. With the active limit reached, the mode decides:
-     * create as paused or pause the current one.
+     * create as paused or pause the current one. Goes back to the Ideas page,
+     * or to the weekly review triage with return_to=review.
      */
     public function store(PromoteIdeaRequest $request, Idea $idea, PromoteIdea $promoteIdea): RedirectResponse
     {
@@ -45,6 +46,6 @@ class IdeaPromotionController extends Controller
                 : "Projeto «{$project->title}» criado e ativo.",
         ]);
 
-        return to_route('ideas.index');
+        return to_route($request->returnsToReview() ? 'review.triage' : 'ideas.index');
     }
 }
