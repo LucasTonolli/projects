@@ -28,6 +28,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('ideas/{idea}/promote', [IdeaPromotionController::class, 'create'])->name('ideas.promotion.create');
     Route::post('ideas/{idea}/promote', [IdeaPromotionController::class, 'store'])->name('ideas.promotion.store');
 
+    Route::get('projects', [ProjectController::class, 'index'])->name('projects.index');
     Route::get('projects/{project}', [ProjectController::class, 'show'])->name('projects.show');
     Route::post('projects/{project}/pause', [ProjectPauseController::class, 'store'])->name('projects.pause');
     Route::post('projects/{project}/resume', [ProjectResumeController::class, 'store'])->name('projects.resume');

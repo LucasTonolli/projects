@@ -80,3 +80,43 @@ export type ProjectsShowProps = {
     /** Another active project, if any: resuming this one swaps places with it. */
     activeProject: ActiveProjectSummary | null;
 };
+
+/** An item of the project list (pages/Projects/Index.vue). */
+export type ProjectListItem = {
+    id: number;
+    title: string;
+    status: ProjectStatus;
+    /** Only for the active project; null otherwise. */
+    health: ProjectHealth | null;
+    goal: string;
+    clientName: string | null;
+    /** "Próximo passo"; null when every task is done or the project has ended. */
+    nextTask: { id: number; title: string } | null;
+    /** "3 de 8 tarefas". */
+    progress: { done: number; total: number };
+    /** YYYY-MM-DD. */
+    targetDate: string | null;
+    /** ISO 8601. */
+    startedAt: string;
+    /** ISO 8601; set for completed/abandoned projects. */
+    endedAt: string | null;
+    /** ISO 8601 of the latest history event ("última atividade"). */
+    lastActivityAt: string | null;
+};
+
+/** Current filters of the project list (query string `?status=&search=`). */
+export type ProjectsFilters = {
+    /** null is "Todos". */
+    status: ProjectStatus | null;
+    /** Matches the title or the client. */
+    search: string | null;
+};
+
+/** Props of pages/Projects/Index.vue (Inertia::render('Projects/Index')). */
+export type ProjectsIndexProps = {
+    /** Matching `filters`: the active one first, then paused, then ended; most recent activity first in each group. */
+    projects: ProjectListItem[];
+    filters: ProjectsFilters;
+    /** Totals per status, ignoring the filters (tabs and empty states). */
+    counts: Record<'all' | ProjectStatus, number>;
+};
