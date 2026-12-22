@@ -45,7 +45,6 @@ setLayoutProps({ title: 'Ideias' });
 
 const desktop = useMediaQuery('(min-width: 48rem)');
 const inboxHeading = useTemplateRef<HTMLHeadingElement>('inboxHeading');
-const showInbox = ref(false);
 const showStored = ref(false);
 const showFilters = ref(false);
 const filtering = ref(false);
@@ -53,9 +52,10 @@ const modal = ref<{ kind: 'promote' | 'discard'; idea: IdeaListItem } | null>(
     null,
 );
 const storageForm = useForm({});
+const storingIdeaId = ref<number | null>(null);
 
 const focusIdea = computed(() => props.inbox[0]);
-const nextIdea = computed(() => props.inbox[1]);
+const remainingIdeas = computed(() => props.inbox.slice(1));
 const visibleStored = computed(() =>
     showStored.value ? props.stored : props.stored.slice(0, 3),
 );
@@ -96,9 +96,19 @@ function changeFilter(filter: 'tag' | 'excitement', value: unknown) {
 }
 
 function keepIdea(idea: IdeaListItem) {
-    if (!storageForm.processing) {
-        storageForm.submit(storeIdea(idea.id), { preserveScroll: true });
+    if (storageForm.processing || storingIdeaId.value !== null) {
+        return;
     }
+
+    storageForm.submit(storeIdea(idea.id), {
+        preserveScroll: true,
+        onStart: () => {
+            storingIdeaId.value = idea.id;
+        },
+        onFinish: () => {
+            storingIdeaId.value = null;
+        },
+    });
 }
 
 function promote(idea: IdeaListItem) {
@@ -121,38 +131,21 @@ function dismissModal() {
         <Head title="Ideias" />
 
         <section class="grid gap-3" aria-labelledby="ideas-inbox-title">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-3">
-                    <h2
-                        id="ideas-inbox-title"
-                        ref="inboxHeading"
-                        tabindex="-1"
-                        class="text-section font-semibold"
-                    >
-                        Caixa de entrada
-                    </h2>
-                    <Badge
-                        variant="secondary"
-                        class="rounded-md bg-elevated px-3 text-meta text-secondary-text"
-                    >
-                        {{ inbox.length }}
-                    </Badge>
-                </div>
-                <Button
-                    v-if="inbox.length > 1"
-                    type="button"
-                    variant="link"
-                    class="hidden h-10 px-0 md:inline-flex"
-                    :aria-expanded="showInbox"
-                    @click="showInbox = !showInbox"
+            <div class="flex items-center gap-3">
+                <h2
+                    id="ideas-inbox-title"
+                    ref="inboxHeading"
+                    tabindex="-1"
+                    class="text-section font-semibold"
                 >
-                    {{
-                        showInbox
-                            ? 'Recolher fila'
-                            : `Ver as ${inbox.length} ideias`
-                    }}
-                    <ArrowRight aria-hidden="true" />
-                </Button>
+                    Caixa de entrada
+                </h2>
+                <Badge
+                    variant="secondary"
+                    class="rounded-md bg-elevated px-3 text-meta text-secondary-text"
+                >
+                    {{ inbox.length }}
+                </Badge>
             </div>
 
             <Card
@@ -199,7 +192,11 @@ function dismissModal() {
                         :disabled="storageForm.processing"
                         @click="keepIdea(focusIdea)"
                     >
-                        {{ storageForm.processing ? 'Guardando…' : 'Guardar' }}
+                        {{
+                            storingIdeaId === focusIdea.id
+                                ? 'Guardando…'
+                                : 'Guardar'
+                        }}
                     </Button>
                     <Button
                         type="button"
@@ -211,31 +208,69 @@ function dismissModal() {
                         Descartar
                     </Button>
                 </div>
-                <div
-                    v-if="nextIdea && !showInbox"
-                    class="hidden flex-wrap items-center gap-3 border-t pt-4 md:flex"
-                >
-                    <span class="text-meta text-muted-foreground"
-                        >Próxima na fila</span
-                    >
-                    <span class="wrap-break-word">{{ nextIdea.title }}</span>
-                </div>
-                <ol
-                    v-if="showInbox && nextIdea"
-                    class="hidden list-inside list-decimal space-y-2 border-t pt-4 md:block"
-                    start="2"
-                    aria-label="Próximas ideias na fila"
-                >
-                    <li
-                        v-for="idea in inbox.slice(1)"
-                        :key="idea.id"
-                        class="wrap-break-word text-secondary-text"
-                    >
-                        {{ idea.title }}
-                    </li>
-                </ol>
             </Card>
             <EmptyState v-else title="Caixa de entrada vazia" />
+
+            <ul
+                v-if="remainingIdeas.length"
+                aria-label="Outras ideias na caixa de entrada"
+                class="divide-y rounded-xl border bg-card px-4 md:bg-sidebar"
+            >
+                <li
+                    v-for="idea in remainingIdeas"
+                    :key="idea.id"
+                    class="flex min-w-0 items-center justify-between gap-3 py-2"
+                >
+                    <div class="grid min-w-0 gap-1">
+                        <h3 class="text-component font-medium wrap-break-word">
+                            {{ idea.title }}
+                        </h3>
+                        <div
+                            v-if="idea.tags.length || idea.excitement !== null"
+                            class="flex flex-wrap items-center gap-x-3 gap-y-1 text-meta text-secondary-text"
+                        >
+                            <span v-for="tag in idea.tags" :key="tag.id">{{
+                                tag.name
+                            }}</span>
+                            <span v-if="idea.excitement !== null"
+                                >Empolgação {{ idea.excitement }}/3</span
+                            >
+                        </div>
+                    </div>
+                    <span
+                        v-if="storingIdeaId === idea.id"
+                        class="shrink-0 text-meta text-muted-foreground"
+                        role="status"
+                        >Guardando…</span
+                    >
+                    <DropdownMenu v-else>
+                        <DropdownMenuTrigger as-child>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon-lg"
+                                class="text-secondary-text"
+                                :disabled="storageForm.processing"
+                                :aria-label="`Ações para ${idea.title}`"
+                            >
+                                <MoreHorizontal aria-hidden="true" />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                            <DropdownMenuItem @select="promote(idea)"
+                                >Promover a projeto</DropdownMenuItem
+                            >
+                            <DropdownMenuItem @select="keepIdea(idea)"
+                                >Guardar</DropdownMenuItem
+                            >
+                            <DropdownMenuItem
+                                @select="modal = { kind: 'discard', idea }"
+                                >Descartar</DropdownMenuItem
+                            >
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </li>
+            </ul>
         </section>
 
         <section class="grid gap-3" aria-labelledby="ideas-stored-title">
