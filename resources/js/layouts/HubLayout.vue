@@ -4,6 +4,7 @@ import {
     Archive,
     ArrowLeft,
     CalendarDays,
+    Folder,
     House,
     Inbox,
     PanelsTopLeft,
@@ -20,6 +21,7 @@ import { dashboard } from '@/routes';
 import { index as archive } from '@/routes/archive';
 import { index as ideas } from '@/routes/ideas';
 import { edit as editProfile } from '@/routes/profile';
+import { index as projects } from '@/routes/projects';
 import { triage } from '@/routes/review';
 import type { ProjectsShowProps } from '@/types/pages/projects';
 
@@ -42,6 +44,12 @@ const projectParent = computed(() => {
 
 const links = [
     { key: 'dashboard', label: 'Painel', shortLabel: 'Painel', icon: House },
+    {
+        key: 'projects',
+        label: 'Projetos',
+        shortLabel: 'Projetos',
+        icon: Folder,
+    },
     { key: 'ideas', label: 'Ideias', shortLabel: 'Ideias', icon: Inbox },
     {
         key: 'review',
@@ -52,6 +60,8 @@ const links = [
     { key: 'archive', label: 'Arquivo', shortLabel: 'Arquivo', icon: Archive },
 ] as const;
 
+const mobileLinks = links.filter((item) => item.key !== 'projects');
+
 const { isOpen, shortcut, openCapture, restoreFocus } = useQuickCapture();
 const { isCurrentOrParentUrl } = useCurrentUrl();
 
@@ -59,6 +69,8 @@ function destination(key: (typeof links)[number]['key']) {
     switch (key) {
         case 'dashboard':
             return dashboard();
+        case 'projects':
+            return projects();
         case 'ideas':
             return ideas();
         case 'archive':
@@ -73,8 +85,8 @@ function isActive(key: (typeof links)[number]['key']) {
         return key === 'review';
     }
 
-    if (key === projectParent.value?.key) {
-        return true;
+    if (projectParent.value) {
+        return key === projectParent.value.key;
     }
 
     const href = destination(key);
@@ -257,7 +269,7 @@ function isActive(key: (typeof links)[number]['key']) {
             aria-label="Navegação principal"
             class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 items-start border-t bg-sidebar px-1 pt-2 pb-[max(--spacing(3),env(safe-area-inset-bottom))] md:hidden"
         >
-            <template v-for="item in links" :key="item.key">
+            <template v-for="item in mobileLinks" :key="item.key">
                 <button
                     v-if="item.key === 'review'"
                     type="button"
