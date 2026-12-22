@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { complete } from '@/routes/tasks';
 import { index as ideas } from '@/routes/ideas';
-import { show as showProject } from '@/routes/projects';
+import { index as projects, show as showProject } from '@/routes/projects';
 import type { DashboardProps } from '@/types/pages/dashboard';
 
 defineProps<DashboardProps>();
@@ -150,9 +150,21 @@ function completeTask(taskId: number) {
             class="grid gap-3"
             tabindex="-1"
         >
-            <h2 id="paused-projects-title" class="text-section font-semibold">
-                Pausados
-            </h2>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2
+                    id="paused-projects-title"
+                    class="text-section font-semibold"
+                >
+                    Pausados
+                </h2>
+                <Link
+                    :href="projects()"
+                    class="inline-flex min-h-10 items-center gap-2 rounded-lg font-semibold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                    Ver todos os projetos
+                    <ArrowRight class="size-4" aria-hidden="true" />
+                </Link>
+            </div>
             <Card
                 v-if="pausedProjects.length"
                 class="overflow-hidden rounded-xl bg-sidebar p-0 shadow-none"
