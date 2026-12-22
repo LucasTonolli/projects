@@ -12,6 +12,8 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectPauseController;
 use App\Http\Controllers\ProjectResumeController;
 use App\Http\Controllers\ProjectTaskController;
+use App\Http\Controllers\ReviewCompletionController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\TaskCompletionController;
 use App\Http\Controllers\TaskReopenController;
 use Illuminate\Support\Facades\Route;
@@ -36,6 +38,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('projects/{project}/tasks', [ProjectTaskController::class, 'store'])->name('projects.tasks.store');
     Route::put('projects/{project}/tasks/order', [ProjectTaskController::class, 'reorder'])->name('projects.tasks.order');
     Route::post('projects/{project}/notes', [NoteController::class, 'store'])->name('projects.notes.store');
+
+    Route::get('review', [ReviewController::class, 'triage'])->name('review.triage');
+    Route::get('review/project', [ReviewController::class, 'project'])->name('review.project');
+    Route::post('review/complete', [ReviewCompletionController::class, 'store'])->name('review.complete');
+    Route::get('reviews/{review}', [ReviewController::class, 'summary'])->name('review.summary');
 
     Route::get('archive', [ArchiveController::class, 'index'])->name('archive.index');
 

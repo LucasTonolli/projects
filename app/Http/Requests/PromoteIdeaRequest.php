@@ -20,6 +20,7 @@ class PromoteIdeaRequest extends FormRequest
             'first_task' => ['required', 'string', 'max:255'],
             'client_name' => ['nullable', 'string', 'max:255'],
             'mode' => ['required', Rule::enum(PromotionMode::class)],
+            'return_to' => ['nullable', Rule::in(['review'])],
         ];
     }
 
@@ -47,7 +48,15 @@ class PromoteIdeaRequest extends FormRequest
     public function projectInput(): array
     {
         /** @var array{goal: string, done_criteria: string, first_task: string, client_name?: string|null} */
-        return $this->safe()->except('mode');
+        return $this->safe()->except(['mode', 'return_to']);
+    }
+
+    /**
+     * Promoting from the weekly review goes back to the triage instead of the Ideas page.
+     */
+    public function returnsToReview(): bool
+    {
+        return $this->validated('return_to') === 'review';
     }
 
     public function mode(): PromotionMode
