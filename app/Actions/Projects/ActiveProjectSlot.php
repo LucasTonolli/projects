@@ -19,9 +19,15 @@ class ActiveProjectSlot
         return max(1, (int) config('hub.max_active_projects'));
     }
 
+    /**
+     * Locks the active rows, then counts them: PostgreSQL does not allow
+     * FOR UPDATE together with an aggregate such as count().
+     */
     public function hasRoom(): bool
     {
-        return Project::query()->active()->lockForUpdate()->count() < $this->limit();
+        $lockedActiveIds = Project::query()->active()->lockForUpdate()->pluck('id')->all();
+
+        return count($lockedActiveIds) < $this->limit();
     }
 
     /**

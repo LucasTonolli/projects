@@ -30,7 +30,9 @@ class AddTask
         }
 
         return DB::transaction(function () use ($project, $title): Task {
-            $position = (int) $project->tasks()->lockForUpdate()->max('position') + 1;
+            // Serialize appends by locking the project row (PostgreSQL rejects FOR UPDATE with max()).
+            Project::query()->whereKey($project->getKey())->lockForUpdate()->first();
+            $position = (int) $project->tasks()->max('position') + 1;
 
             $task = $project->tasks()->create([
                 'title' => trim((string) $title),
