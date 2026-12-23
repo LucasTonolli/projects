@@ -7,11 +7,11 @@ import {
     Folder,
     House,
     Inbox,
-    PanelsTopLeft,
     Plus,
     Settings,
 } from '@lucide/vue';
 import { computed } from 'vue';
+import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import QuickCaptureDialog from '@/components/hub/QuickCaptureDialog.vue';
 import { Button } from '@/components/ui/button';
 import { Toaster } from '@/components/ui/sonner';
@@ -104,11 +104,7 @@ function isActive(key: (typeof links)[number]['key']) {
                 :href="dashboard()"
                 class="mx-3 flex items-center gap-3 border-b pb-6 text-section font-semibold"
             >
-                <span
-                    class="grid size-8 place-items-center rounded-lg bg-elevated text-primary"
-                >
-                    <PanelsTopLeft class="size-4" aria-hidden="true" />
-                </span>
+                <AppLogoIcon class="size-8" />
                 Meu HUB
             </Link>
 
@@ -200,14 +196,7 @@ function isActive(key: (typeof links)[number]['key']) {
                             :href="dashboard()"
                             class="flex items-center gap-3 font-semibold"
                         >
-                            <span
-                                class="grid size-8 place-items-center rounded-lg bg-elevated text-primary"
-                            >
-                                <PanelsTopLeft
-                                    class="size-4"
-                                    aria-hidden="true"
-                                />
-                            </span>
+                            <AppLogoIcon class="size-8" />
                             Meu HUB
                         </Link>
                         <Button variant="ghost" size="icon-lg" as-child>
