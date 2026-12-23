@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, router, setLayoutProps, useForm } from '@inertiajs/vue3';
+import { Head, Link, router, setLayoutProps, useForm } from '@inertiajs/vue3';
 import {
     ArrowRight,
     ChevronRight,
@@ -35,7 +35,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { index } from '@/routes/ideas';
+import { decided, index } from '@/routes/ideas';
 import { create as promotionPage } from '@/routes/ideas/promotion';
 import { store as storeIdea } from '@/routes/ideas/storage';
 import type { IdeaListItem, IdeasIndexProps } from '@/types/pages/ideas';
@@ -450,14 +450,13 @@ function dismissModal() {
                     }}
                     <ArrowRight class="hidden md:block" aria-hidden="true" />
                 </Button>
-                <span
-                    role="link"
-                    aria-disabled="true"
-                    class="ml-auto inline-flex items-center gap-2 py-2 text-muted-foreground"
+                <Link
+                    :href="decided()"
+                    class="ml-auto inline-flex min-h-10 items-center gap-2 rounded-lg text-secondary-text outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
                 >
                     Descartadas e promovidas
                     <ChevronRight class="size-4" aria-hidden="true" />
-                </span>
+                </Link>
             </div>
         </section>
 
